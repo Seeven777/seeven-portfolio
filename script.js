@@ -35,22 +35,68 @@ let visitorName='';
 const NEON=['verde','laranja','rosa','azul'],LAMP=['branca','amarela','azul','roxa'],LAVA=['laranja','azul','roxa','verde'];
 let neonI=0,lampI=0,lavaI=0;
 function cycle(arr,i){return (i+1)%arr.length;}
+const stage=$('#stage');
+const neonHex=['#8cff00','#ff7a1a','#35e7ff','#c77dff'];
+const lampHex=['#d7ffad','#fff4cc','#9fe7ff','#d9b7ff'];
+const lavaHex=['#8cff00','#28d8ff','#a98aff','#ff9d35'];
+function applyRoomLights(){
+  stage.style.setProperty('--neon-color',neonHex[neonI]);
+  stage.style.setProperty('--lamp-color',lampHex[lampI]);
+  stage.style.setProperty('--lava-color',lavaHex[lavaI]);
+  stage.classList.toggle('lamp-off',lampI===4);
+  stage.classList.toggle('neon-off',neonI===4);
+}
+
 $$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
   if(a==='cat'){$('#catBalloon').hidden=false;say('O gatinho está ronronando.');setTimeout(()=>$('#catBalloon').hidden=true,2200);}
-  else if(a==='neon'){neonI=cycle(NEON,neonI);say(`O controle de neon agora é ${NEON[neonI]}.`);}
-  else if(a==='lamp'){lampI=cycle(LAMP,lampI);say(`A luminária do teto agora é ${LAMP[lampI]}.`);}
-  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);say(`A luminária de lava agora é ${LAVA[lavaI]}.`);}
+  else if(a==='neon'){neonI=neonI===3?4:cycle(NEON,neonI);if(neonI===4)neonI=0;applyRoomLights();say('Iluminação neon ajustada.');}
+  else if(a==='lamp'){lampI=lampI===3?4:cycle(LAMP,lampI);if(lampI===4)lampI=0;applyRoomLights();say('Luminária do teto: '+(lampI===0?'verde neon':LAMP[lampI])+'.');}
+  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);applyRoomLights();$('#lavaFX').classList.toggle('fast');say('A luminária de lava mudou de cor.');}
+  else if(a==='mouse'){stage.classList.toggle('mouse-click');say('Clique do mouse. O estúdio está ativo.');}
+  else if(a==='monitor'){stage.classList.toggle('monitor-dim');say('Brilho do monitor ajustado.');}
   else if(a==='phone'){$('#phoneBalloon').hidden=false;say('1 mensagem no telefone.');}
   else if(a==='mug'){$('#mugNotice').hidden=false;say('Caneca da SEE7VEN.');}
   else if(a==='mural'){openDesktop();openApp('gallery');}
   else if(a==='games'){openDesktop();openApp('games');}
   else if(a==='notes'){openDesktop();openApp('notes');}
-  else if(a==='music'){openDesktop();openApp('music');}
+  else if(a==='music'){openDesktop();openApp('music');const play=$('#windows [data-app="music"] #musicPlay');if(play&&play.textContent.includes('Tocar'))play.click();}
   else if(a==='plants'){say('As plantas do estúdio estão crescendo bem.');}
   else if(a==='webcam'){openDesktop();openApp('webcam');}
 }));
-$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
+$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
+/* Teclado físico: as teclas ficam alinhadas sobre a ilustração e digitam no campo ativo. */
+(function initPhysicalKeyboard(){
+  const root=$('#physicalKeyboard');
+  const rows=[['1','2','3','4','5','6','7','8','9','0'],['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['⇧','Z','X','C','V','B','N','M','⌫','↵']];
+  rows.forEach((row,ri)=>{
+    const line=document.createElement('div');line.className='key-row row-'+ri;
+    row.forEach(key=>{
+      const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
+      b.addEventListener('click',()=>{
+        const target=document.activeElement;
+        const input=target&&(/^(INPUT|TEXTAREA)$/.test(target.tagName))?target:($('#welcomeWin').hidden?null:$('#visitorName'));
+        if(key==='↵'){
+          if(input=== $('#visitorName'))enterPC();
+          else if(input){input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}
+          else say('Enter: selecione um campo ou abra um aplicativo.');
+          return;
+        }
+        if(!input){say('O teclado está pronto. Ligue o computador para digitar.');return;}
+        if(key==='⌫'){input.value=input.value.slice(0,-1);}
+        else if(key!=='⇧'){input.value=(input.value+key.toLowerCase()).slice(0,input.maxLength>0?input.maxLength:500);}
+        input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+      });
+      line.appendChild(b);
+    });
+    root.appendChild(line);
+  });
+  const space=document.createElement('button');space.type='button';space.className='physical-key space-key';space.textContent='SPACE';space.addEventListener('click',()=>{
+    const input=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)?document.activeElement:($('#welcomeWin').hidden?null:$('#visitorName'));
+    if(input){input.value+=' ';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}
+  });root.appendChild(space);
+})();
+applyRoomLights();
 $('#phoneContacts').addEventListener('click',()=>{$('#phoneBalloon').hidden=true;openDesktop();openApp('contact');});
 
 /* ---------- power + welcome ---------- */
