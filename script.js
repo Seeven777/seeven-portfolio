@@ -107,12 +107,44 @@ function playRoomSound(kind='click'){
     b.addEventListener('focus',()=>stage.classList.add('object-hover'));
     b.addEventListener('blur',()=>stage.classList.remove('object-hover'));
   });
+  const physicalKeys=$('#physicalKeyboard .physical-key');
+  const keyMap={
+    ...Object.fromEntries('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').map(k=>[k,k])),
+    ' ':'SPACE','SPACE':'SPACE','BACKSPACE':'BACKSPACE','ENTER':'ENTER',
+    'SHIFT':'SHIFT','SHIFTLEFT':'SHIFT','SHIFTRIGHT':'SHIFT'
+  };
+  const pressedKeys=new Set();
+  function setKeyVisual(key,pressed){
+    const normalized=keyMap[key]||key;
+    const aliases=normalized==='BACKSPACE'?['BACKSPACE']:normalized==='ENTER'?['ENTER']:[normalized];
+    const button=physicalKeys.find(el=>aliases.includes(el.dataset.key));
+    if(!button)return;
+    button.classList.toggle('is-pressed',pressed);
+    button.setAttribute('aria-pressed',String(pressed));
+  }
+  function releaseAllKeys(){
+    pressedKeys.forEach(key=>setKeyVisual(key,false));
+    pressedKeys.clear();
+  }
   window.addEventListener('keydown',e=>{
-    const key=e.key.length===1?e.key.toUpperCase():e.key;
-    const physical=$$('#physicalKeyboard .physical-key');
-    const found=physical.find(b=>b.dataset.key===key||(key==='BACKSPACE'&&b.dataset.key==='⌫')||(key==='ENTER'&&b.dataset.key==='↵'));
-    if(found){found.classList.add('is-pressed');setTimeout(()=>found.classList.remove('is-pressed'),110);}
+    const code=e.code||'';
+    const key=keyMap[code]||keyMap[e.key.toUpperCase()]||keyMap[e.key]||null;
+    if(!key)return;
+    if(!pressedKeys.has(key)){
+      pressedKeys.add(key);
+      setKeyVisual(key,true);
+      if(key!=='SHIFT')playRoomSound('key');
+    }
   });
+  window.addEventListener('keyup',e=>{
+    const code=e.code||'';
+    const key=keyMap[code]||keyMap[e.key.toUpperCase()]||keyMap[e.key]||null;
+    if(!key)return;
+    pressedKeys.delete(key);
+    setKeyVisual(key,false);
+  });
+  window.addEventListener('blur',releaseAllKeys);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAllKeys();});
 })();
 
 $$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
@@ -145,7 +177,7 @@ $$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.cl
     row.forEach(key=>{
       const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.dataset.key=key==='↵'?'ENTER':key==='⌫'?'BACKSPACE':key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
       b.addEventListener('click',()=>{
-        b.classList.add('is-pressed');setTimeout(()=>b.classList.remove('is-pressed'),130);
+        b.classList.add('is-pressed');b.setAttribute('aria-pressed','true');setTimeout(()=>{b.classList.remove('is-pressed');b.setAttribute('aria-pressed','false');},130);
         playRoomSound('key');
         const target=document.activeElement;
         const input=target&&(/^(INPUT|TEXTAREA)$/.test(target.tagName))?target:($('#welcomeWin').hidden?null:$('#visitorName'));
