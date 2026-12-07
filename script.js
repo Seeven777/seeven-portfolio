@@ -36,7 +36,7 @@ const NEON=['verde','laranja','rosa','azul'],LAMP=['branca','amarela','azul','ro
 let neonI=0,lampI=0,lavaI=0;
 function cycle(arr,i){return (i+1)%arr.length;}
 const stage=$('#stage');
-const neonHex=['#8cff00','#ff7a1a','#35e7ff','#c77dff','#000000'];
+const neonHex=['#8cff00','#8cff00','#35e7ff','#c77dff','#000000'];
 const lampHex=['#d7ffad','#fff4cc','#9fe7ff','#d9b7ff','#000000'];
 const lavaHex=['#8cff00','#28d8ff','#a98aff','#ff9d35'];
 function applyRoomLights(){
@@ -115,8 +115,11 @@ function playRoomSound(kind='click'){
   });
 })();
 
-$$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
+$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
+  $('#roomHint')?.classList.add('hint-hidden');
+  b.classList.remove('object-clicked');void b.offsetWidth;b.classList.add('object-clicked');
+  playRoomSound('click');
   if(a==='cat'){$('#catBalloon').hidden=false;stage.classList.add('cat-petted');playRoomSound('success');say('O mascote está feliz com a visita.');setTimeout(()=>{$('#catBalloon').hidden=true;stage.classList.remove('cat-petted');},2600);}
   else if(a==='neon'){neonI=(neonI+1)%5;applyRoomLights();playRoomSound('switch');say(neonI===4?'Neon desligado.':'Neon: '+NEON[neonI]+'.');}
   else if(a==='lamp'){lampI=(lampI+1)%5;applyRoomLights();stage.classList.remove('lamp-tapped');void stage.offsetWidth;stage.classList.add('lamp-tapped');playRoomSound('switch');say(lampI===4?'Luminária desligada.':'Luminária: '+LAMP[lampI]+'.');}
@@ -142,6 +145,7 @@ $('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.clo
     row.forEach(key=>{
       const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.dataset.key=key==='↵'?'ENTER':key==='⌫'?'BACKSPACE':key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
       b.addEventListener('click',()=>{
+        b.classList.add('is-pressed');setTimeout(()=>b.classList.remove('is-pressed'),130);
         playRoomSound('key');
         const target=document.activeElement;
         const input=target&&(/^(INPUT|TEXTAREA)$/.test(target.tagName))?target:($('#welcomeWin').hidden?null:$('#visitorName'));
@@ -434,7 +438,7 @@ function initMusic(body){
 /* ---------- paint ---------- */
 function initPaint(body){
   const cv=body.querySelector('#paintCanvas'),ctx=cv.getContext('2d');
-  const colors=['#111','#ff7a1a','#ff5da2','#4db8ff','#f5d90a','#7ee081','#fff'];
+  const colors=['#111','#8cff00','#ff5da2','#4db8ff','#f5d90a','#7ee081','#fff'];
   let color=colors[0],size=10,erasing=false,drawing=false,hist=[];
   const cc=body.querySelector('#paintColors');
   colors.forEach(c=>{const s=document.createElement('span');s.className='color-pick';s.style.background=c;s.addEventListener('click',()=>{color=c;erasing=false;});cc.appendChild(s);});
@@ -480,7 +484,7 @@ function snakeGame(area){
   const cv=area.querySelector('#snakeCanvas'),ctx=cv.getContext('2d');
   let snake=[{x:5,y:5}],dir={x:1,y:0},food={x:8,y:8},score=0,best=+(localStorage.getItem('seeven-snake')||0),timer=null,over=false;
   area.querySelector('#snakeBest').textContent=best;
-  const draw=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,300,300);ctx.fillStyle='#ff7a1a';ctx.fillRect(food.x*20,food.y*20,18,18);ctx.fillStyle='#111';snake.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18));};
+  const draw=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,300,300);ctx.fillStyle='#8cff00';ctx.fillRect(food.x*20,food.y*20,18,18);ctx.fillStyle='#111';snake.forEach(s=>ctx.fillRect(s.x*20,s.y*20,18,18));};
   const step=()=>{
     if(over)return;
     const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
