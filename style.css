@@ -195,3 +195,32 @@ input[type=text],textarea{width:100%;border:2px solid #111;border-radius:6px;pad
  #roomImg,.lamp-glow,#stage.plants-sway .hotspot[data-action="plants"]{animation:none!important;transform:none!important}
  #cursorAura,#cursorDot{display:none!important}
 }
+
+
+/* ===== POLIMENTO DE CENA: AMBIENTE, VIDRO E CONTROLES ===== */
+#roomDust{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:.72;mix-blend-mode:screen}
+#screenReflection{position:absolute;left:35.8%;top:35.6%;width:28.5%;height:29.2%;z-index:5;pointer-events:none;border-radius:2.2%;background:linear-gradient(128deg,rgba(255,255,255,.12),transparent 23%,transparent 70%,rgba(255,255,255,.055));opacity:.4;transition:opacity .35s}
+#stage.pc-powered #screenReflection{opacity:.72}
+#monitorScreen{transition:filter .5s ease}
+#stage.pc-powered #monitorScreen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 16%,transparent 88%,rgba(140,255,0,.05));box-shadow:inset 0 0 20px rgba(140,255,0,.12);animation:screenWake .8s ease-out both}
+@keyframes screenWake{from{opacity:0;transform:scaleY(.03)}to{opacity:1;transform:scaleY(1)}}
+#stage.lamp-off .lamp-glow{opacity:0!important}
+#stage.neon-off .neon-glow{opacity:0!important}
+#stage.lamp-off .lava-glow{opacity:.16}
+#stage.mouse-ripple::after{content:"";position:absolute;left:75.5%;top:84%;width:1%;aspect-ratio:1;border:2px solid rgba(140,255,0,.9);border-radius:50%;z-index:15;pointer-events:none;animation:mouseRipple .55s ease-out forwards}
+@keyframes mouseRipple{to{transform:scale(15);opacity:0}}
+#stage .hotspot:focus-visible{outline:2px solid #aaff38;outline-offset:-3px;background:rgba(140,255,0,.12)}
+#stage .hotspot[data-action="lamp"]:active,#stage .hotspot[data-action="neon"]:active,#stage .hotspot[data-action="lava"]:active{background:rgba(140,255,0,.18)}
+#stage .hotspot[data-action="plants"]:active{background:rgba(140,255,0,.1)}
+#stage .lamp-glow{transition:opacity .4s ease,filter .4s ease}
+#stage .neon-glow{transition:opacity .4s ease,filter .4s ease}
+#stage .lava-glow{transition:opacity .4s ease,filter .4s ease}
+@media(max-width:700px){
+ #roomDust{opacity:.38}
+ #screenReflection{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #roomDust{display:none}
+ #stage.pc-powered #monitorScreen::after{animation:none}
+ #stage.mouse-ripple::after{display:none}
+}
