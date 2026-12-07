@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gustavo Santos — Diretor Criativo & Designer | SEE7VEN</title>
+<meta name="description" content="Portfólio interativo de Gustavo Santos, diretor criativo e designer em São Paulo. Entre no estúdio SEE7VEN.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#powerBtn" data-i18n="skip">Ir para o computador</a>
+
+<!-- ============ ROOM: the page IS the room, full viewport ============ -->
+<main id="room" aria-label="Estúdio SEE7VEN">
+  <div id="stage">
+    <img id="roomImg" src="img/sala-seeven.webp" alt="Estúdio SEE7VEN ilustrado em verde, preto e branco: mesa com computador retrô, controle de neon, relógio, mural de fotos, plantas, luminária de lava, fones e rádio">
+    <!-- live clock overlaid on the clock in the illustration (top right) -->
+    <div id="wallClock" class="hotspot-clock" role="timer" aria-label="Relógio">
+      <div class="clock-face"><div class="hand hour" id="clockHour"></div><div class="hand minute" id="clockMinute"></div><div class="hand second" id="clockSecond"></div><div class="clock-pin"></div></div>
+      <div class="clock-digital" id="clockDigital">--:--:--</div>
+    </div>
+    <!-- hotspots: invisible buttons directly over the objects — NO "+" markers -->
+    <button class="hotspot" style="left:2%;top:2%;width:14%;height:48%" data-action="plants" aria-label="Plantas à esquerda"></button>
+    <button class="hotspot" style="left:87%;top:2%;width:13%;height:48%" data-action="plants" aria-label="Plantas à direita"></button>
+    <button class="hotspot" style="left:15%;top:31%;width:12%;height:13%" data-action="neon" aria-label="Controle de neon: clique para mudar a cor"></button>
+    <button class="hotspot" style="left:65%;top:0%;width:19%;height:13%" data-action="lamp" aria-label="Luminária do teto: clique para mudar a cor"></button>
+    <button class="hotspot" style="left:84%;top:31%;width:9%;height:31%" data-action="lava" aria-label="Luminária de lava: clique para mudar a cor"></button>
+    <button class="hotspot" style="left:70%;top:43%;width:12%;height:24%" data-action="music" aria-label="Fones de ouvido: abrir música"></button>
+    <button class="hotspot" style="left:83%;top:62%;width:16%;height:18%" data-action="music" aria-label="Rádio: abrir música"></button>
+    <button class="hotspot" style="left:23%;top:67%;width:11%;height:15%" data-action="mug" aria-label="Caneca"></button>
+    <button class="hotspot" style="left:7%;top:54%;width:16%;height:23%" data-action="mural" aria-label="Pilha de livros: abrir galeria"></button>
+    <button class="hotspot" style="left:19%;top:8%;width:10%;height:17%" data-action="mural" aria-label="Foto polaroid do gatinho: abrir galeria"></button>
+    <button class="hotspot" style="left:31%;top:7%;width:8%;height:16%" data-action="notes" aria-label="Anotações no mural: abrir recados"></button>
+    <button class="hotspot" style="left:41%;top:7%;width:10%;height:13%" data-action="games" aria-label="Quadro com controle de videogame: abrir jogos"></button>
+    <button class="hotspot" style="left:46%;top:19%;width:9%;height:6%" data-action="webcam" aria-label="Webcam: abrir câmera"></button>
+    <button class="hotspot" style="left:37%;top:25%;width:6%;height:9%" data-action="notes" aria-label="Post-it no monitor: abrir recados"></button>
+    <button class="hotspot" style="left:60%;top:23%;width:6%;height:9%" data-action="notes" aria-label="Post-it no monitor: abrir recados"></button>
+    <button class="hotspot" style="left:66%;top:38%;width:5%;height:12%" data-action="notes" aria-label="Post-it com coroa: abrir recados"></button>
+    <!-- monitor screen: welcome window lives INSIDE the monitor -->
+    <div id="monitorScreen">
+      <button id="powerBtn" class="power-btn" data-i18n="power">Ligar o computador</button>
+      <div id="welcomeWin" hidden>
+        <div class="welcome-title">Gustavo Santos — <span>portfólio</span></div>
+        <div class="welcome-sub" data-i18n="welcomeSub">diretor criativo &amp; designer</div>
+        <label for="visitorName" data-i18n="askName">Como você se chama?</label>
+        <div class="welcome-row">
+          <input id="visitorName" type="text" placeholder="seu nome aqui" autocomplete="off" maxlength="30">
+          <button id="enterBtn" data-i18n="enter">Entrar</button>
+        </div>
+        <button id="enterAnon" class="linklike" data-i18n="enterAnon">entrar sem dizer o nome</button>
+        <p class="welcome-note" data-i18n="welcomeNote">O computador liga, inicializa o SEE7VEN OS e abre o desktop.</p>
+      </div>
+    </div>
+    <div id="catBalloon" class="balloon" hidden>prrr...</div>
+    <div id="phoneBalloon" class="balloon" hidden>
+      <strong>1 mensagem</strong>
+      <p data-i18n="phoneMsg">Quer falar comigo? Meus contatos estão no computador.</p>
+      <button id="phoneContacts" data-i18n="seeContacts">Ver contatos</button>
+      <button class="balloon-close" data-close="phoneBalloon" aria-label="Fechar">×</button>
+    </div>
+    <div id="mugNotice" class="balloon" hidden>
+      <strong>Loja SEE7VEN — em breve</strong>
+      <p data-i18n="mugMsg">Estou preparando produtos com as minhas ilustrações. Logo, logo eles chegam por aqui!</p>
+      <button class="balloon-close" data-close="mugNotice" aria-label="Fechar">×</button>
+    </div>
+  </div>
+  <button id="langBtn" aria-label="Mudar idioma">🌐 PT</button>
+  <div id="statusBar" role="status">Bem-vindo ao estúdio SEE7VEN.</div>
+</main>
+
+<!-- ============ BOOT (hidden on load; only after entering PC) ============ -->
+<div id="bootOverlay" hidden>
+  <div class="boot-box">
+    <div class="boot-logo">ⓥ SEE7VEN</div>
+    <div class="boot-title">SEE7VEN OS</div>
+    <div id="bootLines" class="boot-lines"></div>
+    <div class="boot-bar"><div id="bootFill"></div></div>
+    <div id="bootPct" class="boot-pct">0%</div>
+    <button id="bootSkip" data-i18n="skipBoot">Pular →</button>
+  </div>
+</div>
+
+<!-- ============ DESKTOP (fake OS) ============ -->
+<div id="desktopView" hidden>
+  <div id="desktopGreet" hidden role="status"><span id="desktopGreetText">Oi, visitante! Bem-vindo ao SEE7VEN OS.</span><button id="desktopGreetClose" aria-label="Fechar saudação">×</button></div>
+  <div id="desktopIcons"></div>
+  <div id="windows"></div>
+  <div id="startMenu" hidden>
+    <div class="start-sec" data-i18n="startPrograms">PROGRAMAS</div>
+    <div id="startPrograms"></div>
+    <div class="start-sec" data-i18n="startWork">MEU TRABALHO</div>
+    <div id="startWork"></div>
+    <div class="start-foot">SEE7VEN OS</div>
+  </div>
+  <div id="taskbar">
+    <button id="startBtn">▦ <span data-i18n="start">Iniciar</span></button>
+    <div id="taskbarApps"></div>
+    <button id="soundBtn" aria-label="Som">🔊</button>
+    <button id="backBtn" aria-label="Voltar para a sala">✕ <span data-i18n="backRoom">Voltar para a sala</span></button>
+    <div id="taskClock">--:--</div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

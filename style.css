@@ -1,0 +1,121 @@
+/* SEE7VEN portfolio v4 — room + desktop OS format, SEE7VEN identity */
+[hidden]{display:none !important}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:#111;color:#fff;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+a{color:#ff7a1a}
+.skip-link{position:fixed;left:-9999px;top:0;background:#ff7a1a;color:#111;padding:8px 14px;z-index:999;font-weight:700;border-radius:0 0 8px 0}
+.skip-link:focus{left:0}
+
+/* ---------- ROOM: full viewport, no header, no hero ---------- */
+#room{position:fixed;inset:0;background:#0d0d0d;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,166.67vh);height:min(100vh,60vw);overflow:hidden;background:#111}
+#roomImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* hotspots are invisible buttons over the objects themselves — no markers.
+   Hover/focus shows only a subtle green glow ON the object. */
+.hotspot{position:absolute;background:transparent;border:0;border-radius:14px;z-index:5;cursor:pointer}
+.hotspot:hover,.hotspot:focus-visible{background:rgba(126,224,129,.14);box-shadow:inset 0 0 0 2px rgba(126,224,129,.55)}
+.hotspot:focus-visible{outline:none}
+/* live wall clock over the clock in the illustration (top right) */
+#wallClock{position:absolute;left:70%;top:15%;width:12%;height:20%;z-index:4;text-align:center}
+.clock-face{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.06)}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:#111;border-radius:2px}
+.hand.hour{width:5%;height:26%;margin-left:-2.5%}
+.hand.minute{width:4%;height:36%;margin-left:-2%}
+.hand.second{width:2%;height:40%;margin-left:-1%;background:#ff7a1a}
+.clock-pin{position:absolute;left:50%;top:50%;width:8%;height:8%;margin:-4% 0 0 -4%;border-radius:50%;background:#111}
+.clock-digital{margin-top:4%;font-size:clamp(9px,1.1vw,15px);font-weight:700;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 6px;display:inline-block}
+/* monitor screen: welcome window INSIDE the monitor */
+#monitorScreen{position:absolute;left:37%;top:33%;width:28%;height:30%;z-index:6;display:flex;align-items:center;justify-content:center}
+.power-btn{background:#ff7a1a;color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:800;font-size:clamp(11px,1.1vw,15px);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.power-btn:hover{filter:brightness(1.1)}
+#welcomeWin{background:#fff;color:#111;border-radius:10px;padding:10px 12px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:clamp(10px,1vw,14px)}
+.welcome-title{font-weight:900;font-size:1.15em}
+.welcome-title span{color:#ff7a1a}
+.welcome-sub{font-size:.85em;color:#555;margin:2px 0 8px}
+.welcome-row{display:flex;gap:6px;margin:6px 0}
+#visitorName{flex:1;min-width:0;border:2px solid #111;border-radius:6px;padding:6px 8px;font-size:1em}
+#enterBtn{background:#ff7a1a;color:#111;border:0;border-radius:6px;padding:6px 12px;font-weight:800}
+.linklike{background:none;border:0;color:#111;text-decoration:underline;font-size:.85em}
+.welcome-note{font-size:.75em;color:#777;margin-top:6px}
+.balloon{position:absolute;z-index:20;background:#fff;color:#111;border-radius:10px;padding:10px 12px;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:14px}
+#catBalloon{left:56%;top:32%}
+#phoneBalloon{left:8%;top:62%}
+#mugNotice{left:24%;top:60%}
+.balloon-close{position:absolute;top:2px;right:6px;background:none;border:0;font-size:18px}
+#langBtn{position:fixed;top:12px;right:12px;z-index:30;background:#fff;color:#111;border:0;border-radius:20px;padding:6px 12px;font-weight:700}
+#statusBar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(0,0,0,.75);color:#fff;padding:8px 14px;font-size:14px;text-align:center}
+/* neon / lamp color states (kept for status-bar narration) */
+
+/* ---------- BOOT ---------- */
+#bootOverlay{position:fixed;inset:0;background:#000;z-index:400;display:flex;align-items:center;justify-content:center}
+.boot-box{text-align:center;max-width:420px;padding:20px}
+.boot-logo{font-size:34px;font-weight:900;letter-spacing:2px}
+.boot-title{color:#ff7a1a;font-weight:800;margin:6px 0 16px;letter-spacing:4px}
+.boot-lines{text-align:left;font-family:monospace;font-size:13px;color:#9fd08a;min-height:60px;margin-bottom:14px}
+.boot-bar{height:10px;background:#222;border-radius:5px;overflow:hidden}
+#bootFill{height:100%;width:0%;background:#ff7a1a;transition:width .2s}
+.boot-pct{margin:8px 0 16px;color:#aaa;font-family:monospace}
+#bootSkip{background:none;border:1px solid #fff;color:#fff;border-radius:20px;padding:6px 16px}
+
+/* ---------- DESKTOP ---------- */
+#desktopGreet{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:320;background:#ff7a1a;color:#111;font-weight:800;padding:10px 14px;border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;max-width:92vw;font-size:14px}
+#desktopGreetClose{background:#111;color:#fff;border:0;border-radius:50%;width:24px;height:24px;flex:none;font-size:14px;line-height:1}
+@media (max-width:700px){#desktopGreet{top:auto;bottom:56px;font-size:13px}}
+#desktopView{position:fixed;inset:0;z-index:100;background:#1a1a22;background-image:linear-gradient(rgba(255,122,26,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,122,26,.07) 1px,transparent 1px);background-size:44px 44px}
+#desktopIcons{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.dicon{width:84px;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:8px;font-size:12px}
+.dicon:hover,.dicon:focus-visible{background:rgba(255,255,255,.15);outline:none}
+.dicon .ic{font-size:26px}
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:44px;background:#111;display:flex;align-items:center;gap:8px;padding:0 10px;z-index:300;border-top:2px solid #ff7a1a}
+#startBtn{background:#ff7a1a;color:#111;border:0;border-radius:6px;padding:7px 14px;font-weight:800}
+#taskbarApps{display:flex;gap:6px;flex:1;overflow:hidden}
+.task-app{background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:5px 10px;font-size:12px;white-space:nowrap}
+.task-app.active{background:#333;border-color:#ff7a1a}
+#soundBtn,#backBtn{background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:6px 10px}
+#taskClock{font-weight:700;font-variant-numeric:tabular-nums}
+#startMenu{position:absolute;left:10px;bottom:52px;width:280px;background:#1e1e26;border:1px solid #444;border-radius:10px;z-index:350;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.start-sec{padding:8px 12px 4px;font-size:11px;letter-spacing:2px;color:#ff7a1a;font-weight:800}
+.start-item{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:8px 12px;font-size:14px}
+.start-item:hover{background:rgba(255,255,255,.12)}
+.start-foot{padding:10px 12px;border-top:1px solid #333;color:#888;font-size:12px;text-align:center}
+.win{position:absolute;width:min(560px,92vw);background:#fff;color:#111;border-radius:10px;box-shadow:0 14px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.win.maximized{left:0!important;top:0!important;width:100%!important;height:calc(100% - 44px)!important}
+.win-title{display:flex;align-items:center;gap:8px;background:#1a1a22;color:#fff;padding:8px 10px;cursor:grab;user-select:none}
+.win-title .t{flex:1;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-btn{background:#333;color:#fff;border:0;border-radius:4px;width:26px;height:24px;font-size:13px}
+.win-btn:hover{background:#ff7a1a;color:#111}
+.win-body{padding:14px;overflow:auto;max-height:calc(100vh - 160px);font-size:14px;line-height:1.5}
+.win-body h3{margin:10px 0 4px}
+.win-body img{max-width:100%;border-radius:8px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.filters button{background:#eee;border:1px solid #ccc;border-radius:16px;padding:4px 12px}
+.filters button.on{background:#111;color:#fff}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.proj-card{border:1px solid #ddd;border-radius:8px;overflow:hidden;background:#fff;color:#111;text-align:left;padding:0}
+.proj-card img{width:100%;height:90px;object-fit:cover;display:block}
+.proj-card span{display:block;padding:6px 8px;font-weight:700;font-size:13px}
+.proj-card small{display:block;padding:0 8px 8px;color:#666}
+.tag{display:inline-block;background:#ffe8d6;color:#7a3c00;border-radius:10px;padding:1px 8px;font-size:11px;margin:2px 2px 2px 0}
+.btn{background:#111;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:700;margin:4px 4px 0 0}
+.btn.orange{background:#ff7a1a;color:#111}
+.btn.ghost{background:#eee;color:#111}
+input[type=text],textarea{width:100%;border:2px solid #111;border-radius:6px;padding:8px;font-size:14px;margin:4px 0}
+.color-pick{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #111;margin:2px;cursor:pointer}
+.color-pick.on{outline:3px solid #ff7a1a}
+.note-card{background:#fff8c6;border-radius:6px;padding:8px;margin:6px 0;font-size:13px}
+.game-board{display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin:10px 0}
+.game-cell{width:64px;height:64px;font-size:28px;background:#eee;border:1px solid #ccc;border-radius:6px}
+#snakeCanvas,#paintCanvas{border:2px solid #111;border-radius:8px;background:#fff;max-width:100%}
+.mem-grid{display:grid;grid-template-columns:repeat(4,56px);gap:6px;margin:10px 0}
+.mem-card{width:56px;height:56px;font-size:24px;background:#111;color:#fff;border-radius:6px}
+.doc{font-family:Calibri,Arial,sans-serif}
+.doc h2{font-size:18px;margin:6px 0}
+.doc h3{font-size:14px;margin:10px 0 2px;text-transform:uppercase;color:#333}
+.doc p,.doc li{font-size:13px}
+@media (max-width:700px){
+  #desktopIcons{flex-direction:row;flex-wrap:wrap;left:8px;top:8px;right:8px}
+  .dicon{width:64px;font-size:10px}
+  #backBtn span{display:none}
+}
