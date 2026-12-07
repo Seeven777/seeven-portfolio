@@ -162,3 +162,36 @@ input[type=text],textarea{width:100%;border:2px solid #111;border-radius:6px;pad
  .lamp-glow,.neon-glow,.lava-glow,#lavaFX i{animation:none!important}
  *{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* ===== CAMADA DE REALISMO / REFERÊNCIA ===== */
+#stage{--pointer-x:0px;--pointer-y:0px;cursor:none}
+#roomImg{transform:translate3d(var(--pointer-x),var(--pointer-y),0) scale(1.008);will-change:transform}
+.room-fx{will-change:opacity,transform}
+.lamp-glow{transform-origin:50% 0;animation:lampBreath 4.8s ease-in-out infinite,lampSwing 7s ease-in-out infinite}
+@keyframes lampSwing{0%,100%{translate:0 0;rotate:0deg}30%{translate:2px 1px;rotate:.5deg}70%{translate:-2px 0;rotate:-.4deg}}
+#stage.lamp-tapped .lamp-glow{animation:lampBreath 4.8s ease-in-out infinite,lampSwing .8s ease-in-out 2}
+#stage.pc-powered #monitorScreen{filter:drop-shadow(0 0 18px rgba(140,255,0,.42));transition:filter .7s ease}
+#stage.pc-powered #roomImg{filter:brightness(1.025) saturate(1.06)}
+#stage.monitor-dim #monitorScreen{filter:brightness(.62)}
+#stage.cat-petted #catBalloon{animation:catPop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes catPop{0%{transform:scale(.4) translateY(12px);opacity:0}75%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+#stage.plants-sway .hotspot[data-action="plants"]{animation:plantTap .65s ease-in-out 2}
+@keyframes plantTap{0%,100%{transform:rotate(0)}35%{transform:rotate(-.8deg)}70%{transform:rotate(.8deg)}}
+#cursorAura,#cursorDot{position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .18s}
+#cursorAura{width:34px;height:34px;border:1px solid rgba(140,255,0,.8);border-radius:50%;box-shadow:0 0 15px rgba(140,255,0,.25),inset 0 0 10px rgba(140,255,0,.12)}
+#cursorDot{width:5px;height:5px;background:#aaff35;border-radius:50%;box-shadow:0 0 8px #8cff00}
+#cursorAura.visible,#cursorDot.visible{opacity:1}
+#stage.object-hover #cursorAura{width:46px;height:46px;background:rgba(140,255,0,.07);border-color:#c1ff7a}
+#physicalKeyboard .physical-key.is-pressed{transform:translateY(2px);background:rgba(140,255,0,.65);box-shadow:0 0 0 rgba(0,0,0,.2)}
+.hotspot:active{transform:scale(.985)}
+#statusBar{transition:opacity .2s}
+@media(hover:none),(pointer:coarse){
+ #stage{cursor:auto}
+ #cursorAura,#cursorDot{display:none}
+ #roomImg{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #roomImg,.lamp-glow,#stage.plants-sway .hotspot[data-action="plants"]{animation:none!important;transform:none!important}
+ #cursorAura,#cursorDot{display:none!important}
+}
