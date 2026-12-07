@@ -35,31 +35,148 @@ let visitorName='';
 const NEON=['verde','laranja','rosa','azul'],LAMP=['branca','amarela','azul','roxa'],LAVA=['laranja','azul','roxa','verde'];
 let neonI=0,lampI=0,lavaI=0;
 function cycle(arr,i){return (i+1)%arr.length;}
+const stage=$('#stage');
+const neonHex=['#8cff00','#ff7a1a','#35e7ff','#c77dff','#000000'];
+const lampHex=['#d7ffad','#fff4cc','#9fe7ff','#d9b7ff','#000000'];
+const lavaHex=['#8cff00','#28d8ff','#a98aff','#ff9d35'];
+function applyRoomLights(){
+  stage.style.setProperty('--neon-color',neonHex[neonI]);
+  stage.style.setProperty('--lamp-color',lampHex[lampI]);
+  stage.style.setProperty('--lava-color',lavaHex[lavaI]);
+  stage.classList.toggle('lamp-off',lampI===4);
+  stage.classList.toggle('neon-off',neonI===4);
+}
+ 
+/* Interações ambientais: áudio sintetizado, cursor e parallax suave. */
+
+function initRoomDust(){
+  const canvas=$('#roomDust');if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  let w=0,h=0,dpr=1,particles=[];
+  const resize=()=>{const r=stage.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.5);w=r.width;h=r.height;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.max(22,Math.round(w/34))},()=>({x:Math.random()*w,y:Math.random()*h,r:.35+Math.random()*1.15,v:.08+Math.random()*.24,a:.12+Math.random()*.24,p:Math.random()*6.28}));};
+  resize();window.addEventListener('resize',resize,{passive:true});
+  let raf=0;
+  const draw=()=>{ctx.clearRect(0,0,w,h);for(const p of particles){p.y-=p.v;p.x+=Math.sin(p.p+=.008)*.13;if(p.y<-4){p.y=h+4;p.x=Math.random()*w;}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(220,255,190,'+p.a+')';ctx.fill();}raf=requestAnimationFrame(draw);};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!raf)draw();});
+  draw();
+}
+
+let audioContext=null;
+function playRoomSound(kind='click'){
+  if(!soundOn)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioContext=audioContext||new AC();
+    if(audioContext.state==='suspended')audioContext.resume();
+    const now=audioContext.currentTime;
+    const presets={click:[720,.045,'sine',.025],key:[420,.035,'triangle',.018],power:[110,.32,'sawtooth',.035],success:[880,.18,'sine',.035],switch:[560,.11,'triangle',.03]};
+    const [freq,duration,wave,volume]=presets[kind]||presets.click;
+    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
+    if(kind==='power')osc.frequency.exponentialRampToValueAtTime(48,now+duration);
+    if(kind==='success')osc.frequency.setValueAtTime(1174,now+.08);
+    gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.02);
+  }catch(e){}
+}
+(function initRoomMotion(){
+  const aura=$('#cursorAura'),dot=$('#cursorDot'),img=$('#roomImg');
+  let frame=0,lastX=0,lastY=0;
+  stage.addEventListener('pointermove',e=>{
+    const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const nx=(x/r.width-.5),ny=(y/r.height-.5);
+    lastX=x;lastY=y;
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      stage.style.setProperty('--pointer-x',(nx*5).toFixed(2)+'px');
+      stage.style.setProperty('--pointer-y',(ny*4).toFixed(2)+'px');
+      if(aura){aura.style.transform=`translate3d(${lastX}px,${lastY}px,0) translate(-50%,-50%)`;dot.style.transform=`translate3d(${lastX}px,${lastY}px,0) translate(-50%,-50%)`;}
+    });
+  });
+  stage.addEventListener('pointerleave',()=>{
+    stage.style.setProperty('--pointer-x','0px');stage.style.setProperty('--pointer-y','0px');
+    aura?.classList.remove('visible');dot?.classList.remove('visible');
+  });
+  stage.addEventListener('pointerenter',()=>{aura?.classList.add('visible');dot?.classList.add('visible');});
+  initRoomDust();
+  $('.hotspot').forEach(b=>{
+    b.addEventListener('pointerenter',()=>{stage.classList.add('object-hover');playRoomSound('key');});
+    b.addEventListener('pointerleave',()=>stage.classList.remove('object-hover'));
+    b.addEventListener('focus',()=>stage.classList.add('object-hover'));
+    b.addEventListener('blur',()=>stage.classList.remove('object-hover'));
+  });
+  window.addEventListener('keydown',e=>{
+    const key=e.key.length===1?e.key.toUpperCase():e.key;
+    const physical=$('#physicalKeyboard .physical-key');
+    const found=physical.find(b=>b.dataset.key===key||(key==='BACKSPACE'&&b.dataset.key==='⌫')||(key==='ENTER'&&b.dataset.key==='↵'));
+    if(found){found.classList.add('is-pressed');setTimeout(()=>found.classList.remove('is-pressed'),110);}
+  });
+})();
+
 $$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
-  if(a==='cat'){$('#catBalloon').hidden=false;say('O gatinho está ronronando.');setTimeout(()=>$('#catBalloon').hidden=true,2200);}
-  else if(a==='neon'){neonI=cycle(NEON,neonI);say(`O controle de neon agora é ${NEON[neonI]}.`);}
-  else if(a==='lamp'){lampI=cycle(LAMP,lampI);say(`A luminária do teto agora é ${LAMP[lampI]}.`);}
-  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);say(`A luminária de lava agora é ${LAVA[lavaI]}.`);}
+  if(a==='cat'){$('#catBalloon').hidden=false;stage.classList.add('cat-petted');playRoomSound('success');say('O mascote está feliz com a visita.');setTimeout(()=>{$('#catBalloon').hidden=true;stage.classList.remove('cat-petted');},2600);}
+  else if(a==='neon'){neonI=(neonI+1)%5;applyRoomLights();playRoomSound('switch');say(neonI===4?'Neon desligado.':'Neon: '+NEON[neonI]+'.');}
+  else if(a==='lamp'){lampI=(lampI+1)%5;applyRoomLights();stage.classList.remove('lamp-tapped');void stage.offsetWidth;stage.classList.add('lamp-tapped');playRoomSound('switch');say(lampI===4?'Luminária desligada.':'Luminária: '+LAMP[lampI]+'.');}
+  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);applyRoomLights();$('#lavaFX').classList.toggle('fast');playRoomSound('switch');say('A luminária de lava mudou de cor.');}
+  else if(a==='mouse'){stage.classList.remove('mouse-ripple');void stage.offsetWidth;stage.classList.add('mouse-ripple');playRoomSound('click');say('Clique do mouse. O estúdio está ativo.');}
+  else if(a==='monitor'){stage.classList.toggle('monitor-dim');playRoomSound('switch');say('Brilho do monitor ajustado.');}
   else if(a==='phone'){$('#phoneBalloon').hidden=false;say('1 mensagem no telefone.');}
   else if(a==='mug'){$('#mugNotice').hidden=false;say('Caneca da SEE7VEN.');}
   else if(a==='mural'){openDesktop();openApp('gallery');}
   else if(a==='games'){openDesktop();openApp('games');}
   else if(a==='notes'){openDesktop();openApp('notes');}
-  else if(a==='music'){openDesktop();openApp('music');}
-  else if(a==='plants'){say('As plantas do estúdio estão crescendo bem.');}
+  else if(a==='music'){openDesktop();openApp('music');const play=$('#windows [data-app="music"] #musicPlay');if(play&&play.textContent.includes('Tocar'))play.click();}
+  else if(a==='plants'){stage.classList.toggle('plants-sway');playRoomSound('success');say('As plantas do estúdio estão crescendo bem.');}
   else if(a==='webcam'){openDesktop();openApp('webcam');}
 }));
-$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
+$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
+/* Teclado físico: as teclas ficam alinhadas sobre a ilustração e digitam no campo ativo. */
+(function initPhysicalKeyboard(){
+  const root=$('#physicalKeyboard');
+  const rows=[['1','2','3','4','5','6','7','8','9','0'],['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['⇧','Z','X','C','V','B','N','M','⌫','↵']];
+  rows.forEach((row,ri)=>{
+    const line=document.createElement('div');line.className='key-row row-'+ri;
+    row.forEach(key=>{
+      const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.dataset.key=key==='↵'?'ENTER':key==='⌫'?'BACKSPACE':key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
+      b.addEventListener('click',()=>{
+        playRoomSound('key');
+        const target=document.activeElement;
+        const input=target&&(/^(INPUT|TEXTAREA)$/.test(target.tagName))?target:($('#welcomeWin').hidden?null:$('#visitorName'));
+        if(key==='↵'){
+          if(input=== $('#visitorName'))enterPC();
+          else if(input){input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));}
+          else say('Enter: selecione um campo ou abra um aplicativo.');
+          return;
+        }
+        if(!input){say('O teclado está pronto. Ligue o computador para digitar.');return;}
+        if(key==='⌫'){input.value=input.value.slice(0,-1);}
+        else if(key!=='⇧'){input.value=(input.value+key.toLowerCase()).slice(0,input.maxLength>0?input.maxLength:500);}
+        input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+      });
+      line.appendChild(b);
+    });
+    root.appendChild(line);
+  });
+  const space=document.createElement('button');space.type='button';space.className='physical-key space-key';space.textContent='SPACE';space.dataset.key='SPACE';space.addEventListener('click',()=>{
+    const input=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)?document.activeElement:($('#welcomeWin').hidden?null:$('#visitorName'));
+    if(input){input.value+=' ';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}
+  });root.appendChild(space);
+})();
+applyRoomLights();
 $('#phoneContacts').addEventListener('click',()=>{$('#phoneBalloon').hidden=true;openDesktop();openApp('contact');});
 
 /* ---------- power + welcome ---------- */
 $('#powerBtn').addEventListener('click',()=>{
+  playRoomSound('power');stage.classList.add('pc-powered');
   $('#powerBtn').hidden=true;$('#welcomeWin').hidden=false;$('#visitorName').focus();
   say('Computador ligado. Como você se chama?');
 });
 function enterPC(){
   visitorName=$('#visitorName').value.trim();
+  playRoomSound('success');
   runBoot();
 }
 $('#enterBtn').addEventListener('click',enterPC);
@@ -114,7 +231,7 @@ $('#desktopGreetClose').addEventListener('click',()=>{$('#desktopGreet').hidden=
 $('#backBtn').addEventListener('click',closeDesktop);
 $('#startBtn').addEventListener('click',()=>{$('#startMenu').hidden=!$('#startMenu').hidden;});
 let soundOn=true;
-$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';say(soundOn?'Sons ativados.':'Sons desativados.');});
+$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)playRoomSound('success');say(soundOn?'Sons ativados.':'Sons desativados.');});
 
 const PROJECTS=[
  {id:'sindpetshop',name:'SindPetshop-SP',cat:'Branding',img:'img/projeto-sindpetshop.webp',desc:'Ecossistema de comunicação institucional do sindicato: identidade, conteúdo para redes, vídeos e materiais de divulgação.',tags:['Branding','Comunicação','Vídeo']},

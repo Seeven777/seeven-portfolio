@@ -119,3 +119,108 @@ input[type=text],textarea{width:100%;border:2px solid #111;border-radius:6px;pad
   .dicon{width:64px;font-size:10px}
   #backBtn span{display:none}
 }
+
+
+/* ===== INTERAÇÃO FÍSICA DA SALA ===== */
+#stage{--neon-color:#8cff00;--lamp-color:#d7ffad;--lava-color:#8cff00;isolation:isolate}
+#roomImg{transition:filter .35s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.room-fx{position:absolute;pointer-events:none;z-index:2;mix-blend-mode:screen;transition:opacity .35s,filter .35s}
+.lamp-glow{left:63%;top:8%;width:23%;height:44%;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--lamp-color) 48%,transparent),transparent 68%);filter:blur(13px);opacity:.72;animation:lampBreath 4s ease-in-out infinite}
+.neon-glow{left:12%;top:28%;width:18%;height:24%;background:radial-gradient(ellipse,var(--neon-color),transparent 66%);filter:blur(17px);opacity:.28;animation:neonPulse 2.8s ease-in-out infinite}
+.lava-glow{left:82%;top:34%;width:12%;height:31%;background:radial-gradient(ellipse,var(--lava-color),transparent 67%);filter:blur(15px);opacity:.24;animation:lavaGlow 3.2s ease-in-out infinite}
+@keyframes lampBreath{0%,100%{opacity:.48;transform:scale(.96)}50%{opacity:.88;transform:scale(1.04)}}
+@keyframes neonPulse{0%,100%{opacity:.18}50%{opacity:.45}}
+@keyframes lavaGlow{0%,100%{opacity:.18}50%{opacity:.38}}
+#stage.lamp-off .lamp-glow{opacity:0}
+#stage.neon-off .neon-glow{opacity:0}
+#lavaFX{position:absolute;left:84.4%;top:40.5%;width:8%;height:19%;z-index:3;pointer-events:none;overflow:hidden;border-radius:45% 45% 35% 35%;opacity:.65;mix-blend-mode:screen}
+#lavaFX i{position:absolute;display:block;width:34%;aspect-ratio:1;border-radius:48% 52% 44% 56%;background:var(--lava-color);filter:blur(2px);box-shadow:0 0 14px var(--lava-color);animation:lavaRise 6s ease-in-out infinite}
+#lavaFX i:nth-child(1){left:12%;top:52%;animation-delay:-1s}
+#lavaFX i:nth-child(2){left:55%;top:24%;width:25%;animation-delay:-3.1s}
+#lavaFX i:nth-child(3){left:37%;top:72%;width:20%;animation-delay:-4.4s}
+@keyframes lavaRise{0%,100%{transform:translate3d(0,18%,0) scale(.8)}35%{transform:translate3d(20%,-38%,0) scale(1.25)}70%{transform:translate3d(-18%,-70%,0) scale(.7)}}
+#lavaFX.fast i{animation-duration:3.2s}
+#physicalKeyboard{position:absolute;left:32.1%;top:81.6%;width:37.3%;height:10.9%;z-index:8;display:flex;flex-direction:column;gap:2%;transform:perspective(500px) rotateX(2deg);padding:0 .6%;pointer-events:none}
+.key-row{display:flex;flex:1;gap:1%;justify-content:center}
+.physical-key{pointer-events:auto;flex:1;min-width:0;border:1px solid rgba(18,18,18,.45);border-radius:3px 3px 5px 5px;background:rgba(255,255,255,.015);color:transparent;font-size:clamp(5px,.48vw,8px);box-shadow:0 2px 0 rgba(0,0,0,.18);transition:background .08s,transform .08s,box-shadow .08s}
+.physical-key:hover,.physical-key:focus-visible{background:rgba(140,255,0,.36);outline:1px solid rgba(140,255,0,.9);color:#101010}
+.physical-key:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.2);background:rgba(140,255,0,.65)}
+.row-1{padding:0 2%}.row-2{padding:0 6%}.row-3{padding:0 1%}
+.space-key{width:36%;height:13%;align-self:center;flex:none;margin-top:-.5%;font-size:0}
+#stage.monitor-dim #monitorScreen{filter:brightness(.62);transition:filter .2s}
+#stage.mouse-click .room-fx{filter:brightness(1.5) saturate(1.4)}
+.hotspot[data-action="lamp"]:hover~.lamp-glow{opacity:1}
+.hotspot[data-action="neon"]:hover~.neon-glow{opacity:.65}
+.hotspot[data-action="lava"]:hover~.lava-glow{opacity:.6}
+.hotspot{transition:background .2s,box-shadow .2s}
+.hotspot:hover{background:rgba(140,255,0,.09);box-shadow:inset 0 0 0 1px rgba(140,255,0,.35),0 0 16px rgba(140,255,0,.16)}
+@media(max-width:700px){
+ #physicalKeyboard{top:81.4%;height:11.5%}
+ .physical-key{font-size:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .lamp-glow,.neon-glow,.lava-glow,#lavaFX i{animation:none!important}
+ *{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+
+/* ===== CAMADA DE REALISMO / REFERÊNCIA ===== */
+#stage{--pointer-x:0px;--pointer-y:0px;cursor:none}
+#roomImg{transform:translate3d(var(--pointer-x),var(--pointer-y),0) scale(1.008);will-change:transform}
+.room-fx{will-change:opacity,transform}
+.lamp-glow{transform-origin:50% 0;animation:lampBreath 4.8s ease-in-out infinite,lampSwing 7s ease-in-out infinite}
+@keyframes lampSwing{0%,100%{translate:0 0;rotate:0deg}30%{translate:2px 1px;rotate:.5deg}70%{translate:-2px 0;rotate:-.4deg}}
+#stage.lamp-tapped .lamp-glow{animation:lampBreath 4.8s ease-in-out infinite,lampSwing .8s ease-in-out 2}
+#stage.pc-powered #monitorScreen{filter:drop-shadow(0 0 18px rgba(140,255,0,.42));transition:filter .7s ease}
+#stage.pc-powered #roomImg{filter:brightness(1.025) saturate(1.06)}
+#stage.monitor-dim #monitorScreen{filter:brightness(.62)}
+#stage.cat-petted #catBalloon{animation:catPop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes catPop{0%{transform:scale(.4) translateY(12px);opacity:0}75%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+#stage.plants-sway .hotspot[data-action="plants"]{animation:plantTap .65s ease-in-out 2}
+@keyframes plantTap{0%,100%{transform:rotate(0)}35%{transform:rotate(-.8deg)}70%{transform:rotate(.8deg)}}
+#cursorAura,#cursorDot{position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .18s}
+#cursorAura{width:34px;height:34px;border:1px solid rgba(140,255,0,.8);border-radius:50%;box-shadow:0 0 15px rgba(140,255,0,.25),inset 0 0 10px rgba(140,255,0,.12)}
+#cursorDot{width:5px;height:5px;background:#aaff35;border-radius:50%;box-shadow:0 0 8px #8cff00}
+#cursorAura.visible,#cursorDot.visible{opacity:1}
+#stage.object-hover #cursorAura{width:46px;height:46px;background:rgba(140,255,0,.07);border-color:#c1ff7a}
+#physicalKeyboard .physical-key.is-pressed{transform:translateY(2px);background:rgba(140,255,0,.65);box-shadow:0 0 0 rgba(0,0,0,.2)}
+.hotspot:active{transform:scale(.985)}
+#statusBar{transition:opacity .2s}
+@media(hover:none),(pointer:coarse){
+ #stage{cursor:auto}
+ #cursorAura,#cursorDot{display:none}
+ #roomImg{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #roomImg,.lamp-glow,#stage.plants-sway .hotspot[data-action="plants"]{animation:none!important;transform:none!important}
+ #cursorAura,#cursorDot{display:none!important}
+}
+
+
+/* ===== POLIMENTO DE CENA: AMBIENTE, VIDRO E CONTROLES ===== */
+#roomDust{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:.72;mix-blend-mode:screen}
+#screenReflection{position:absolute;left:35.8%;top:35.6%;width:28.5%;height:29.2%;z-index:5;pointer-events:none;border-radius:2.2%;background:linear-gradient(128deg,rgba(255,255,255,.12),transparent 23%,transparent 70%,rgba(255,255,255,.055));opacity:.4;transition:opacity .35s}
+#stage.pc-powered #screenReflection{opacity:.72}
+#monitorScreen{transition:filter .5s ease}
+#stage.pc-powered #monitorScreen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 16%,transparent 88%,rgba(140,255,0,.05));box-shadow:inset 0 0 20px rgba(140,255,0,.12);animation:screenWake .8s ease-out both}
+@keyframes screenWake{from{opacity:0;transform:scaleY(.03)}to{opacity:1;transform:scaleY(1)}}
+#stage.lamp-off .lamp-glow{opacity:0!important}
+#stage.neon-off .neon-glow{opacity:0!important}
+#stage.lamp-off .lava-glow{opacity:.16}
+#stage.mouse-ripple::after{content:"";position:absolute;left:75.5%;top:84%;width:1%;aspect-ratio:1;border:2px solid rgba(140,255,0,.9);border-radius:50%;z-index:15;pointer-events:none;animation:mouseRipple .55s ease-out forwards}
+@keyframes mouseRipple{to{transform:scale(15);opacity:0}}
+#stage .hotspot:focus-visible{outline:2px solid #aaff38;outline-offset:-3px;background:rgba(140,255,0,.12)}
+#stage .hotspot[data-action="lamp"]:active,#stage .hotspot[data-action="neon"]:active,#stage .hotspot[data-action="lava"]:active{background:rgba(140,255,0,.18)}
+#stage .hotspot[data-action="plants"]:active{background:rgba(140,255,0,.1)}
+#stage .lamp-glow{transition:opacity .4s ease,filter .4s ease}
+#stage .neon-glow{transition:opacity .4s ease,filter .4s ease}
+#stage .lava-glow{transition:opacity .4s ease,filter .4s ease}
+@media(max-width:700px){
+ #roomDust{opacity:.38}
+ #screenReflection{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #roomDust{display:none}
+ #stage.pc-powered #monitorScreen::after{animation:none}
+ #stage.mouse-ripple::after{display:none}
+}

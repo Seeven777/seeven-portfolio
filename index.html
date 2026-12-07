@@ -14,6 +14,15 @@
 <main id="room" aria-label="Estúdio SEE7VEN">
   <div id="stage">
     <img id="roomImg" src="img/sala-seeven.webp" alt="Estúdio SEE7VEN ilustrado em verde, preto e branco: mesa com computador retrô, controle de neon, relógio, mural de fotos, plantas, luminária de lava, fones e rádio">
+    <div class="room-fx lamp-glow" aria-hidden="true"></div>
+    <div class="room-fx neon-glow" aria-hidden="true"></div>
+    <div class="room-fx lava-glow" aria-hidden="true"></div>
+    <div id="lavaFX" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="physicalKeyboard" aria-label="Teclado interativo"></div>
+    <div id="cursorAura" aria-hidden="true"></div>
+    <div id="cursorDot" aria-hidden="true"></div>
+    <canvas id="roomDust" aria-hidden="true"></canvas>
+    <div id="screenReflection" aria-hidden="true"></div>
     <!-- live clock overlaid on the clock in the illustration (top right) -->
     <div id="wallClock" class="hotspot-clock" role="timer" aria-label="Relógio">
       <div class="clock-face"><div class="hand hour" id="clockHour"></div><div class="hand minute" id="clockMinute"></div><div class="hand second" id="clockSecond"></div><div class="clock-pin"></div></div>
@@ -28,11 +37,14 @@
     <button class="hotspot" style="left:70%;top:43%;width:12%;height:24%" data-action="music" aria-label="Fones de ouvido: abrir música"></button>
     <button class="hotspot" style="left:83%;top:62%;width:16%;height:18%" data-action="music" aria-label="Rádio: abrir música"></button>
     <button class="hotspot" style="left:23%;top:67%;width:11%;height:15%" data-action="mug" aria-label="Caneca"></button>
+    <button class="hotspot" style="left:71%;top:82%;width:9%;height:10%" data-action="mouse" aria-label="Mouse: clique para interagir"></button>
+    <button class="hotspot" style="left:56%;top:71%;width:10%;height:6%" data-action="monitor" aria-label="Controles do monitor"></button>
     <button class="hotspot" style="left:7%;top:54%;width:16%;height:23%" data-action="mural" aria-label="Pilha de livros: abrir galeria"></button>
     <button class="hotspot" style="left:19%;top:8%;width:10%;height:17%" data-action="mural" aria-label="Foto polaroid do gatinho: abrir galeria"></button>
     <button class="hotspot" style="left:31%;top:7%;width:8%;height:16%" data-action="notes" aria-label="Anotações no mural: abrir recados"></button>
     <button class="hotspot" style="left:41%;top:7%;width:10%;height:13%" data-action="games" aria-label="Quadro com controle de videogame: abrir jogos"></button>
     <button class="hotspot" style="left:46%;top:19%;width:9%;height:6%" data-action="webcam" aria-label="Webcam: abrir câmera"></button>
+    <button class="hotspot" style="left:49%;top:16%;width:13%;height:10%" data-action="cat" aria-label="Mascote: interagir"></button>
     <button class="hotspot" style="left:37%;top:25%;width:6%;height:9%" data-action="notes" aria-label="Post-it no monitor: abrir recados"></button>
     <button class="hotspot" style="left:60%;top:23%;width:6%;height:9%" data-action="notes" aria-label="Post-it no monitor: abrir recados"></button>
     <button class="hotspot" style="left:66%;top:38%;width:5%;height:12%" data-action="notes" aria-label="Post-it com coroa: abrir recados"></button>
