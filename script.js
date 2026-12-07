@@ -46,22 +46,76 @@ function applyRoomLights(){
   stage.classList.toggle('lamp-off',lampI===4);
   stage.classList.toggle('neon-off',neonI===4);
 }
+ 
+/* Interações ambientais: áudio sintetizado, cursor e parallax suave. */
+let audioContext=null;
+function playRoomSound(kind='click'){
+  if(!soundOn)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioContext=audioContext||new AC();
+    if(audioContext.state==='suspended')audioContext.resume();
+    const now=audioContext.currentTime;
+    const presets={click:[720,.045,'sine',.025],key:[420,.035,'triangle',.018],power:[110,.32,'sawtooth',.035],success:[880,.18,'sine',.035],switch:[560,.11,'triangle',.03]};
+    const [freq,duration,wave,volume]=presets[kind]||presets.click;
+    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
+    if(kind==='power')osc.frequency.exponentialRampToValueAtTime(48,now+duration);
+    if(kind==='success')osc.frequency.setValueAtTime(1174,now+.08);
+    gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.02);
+  }catch(e){}
+}
+(function initRoomMotion(){
+  const aura=$('#cursorAura'),dot=$('#cursorDot'),img=$('#roomImg');
+  let frame=0,lastX=0,lastY=0;
+  stage.addEventListener('pointermove',e=>{
+    const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const nx=(x/r.width-.5),ny=(y/r.height-.5);
+    lastX=x;lastY=y;
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      stage.style.setProperty('--pointer-x',(nx*5).toFixed(2)+'px');
+      stage.style.setProperty('--pointer-y',(ny*4).toFixed(2)+'px');
+      if(aura){aura.style.transform=`translate3d(${lastX}px,${lastY}px,0) translate(-50%,-50%)`;dot.style.transform=`translate3d(${lastX}px,${lastY}px,0) translate(-50%,-50%)`;}
+    });
+  });
+  stage.addEventListener('pointerleave',()=>{
+    stage.style.setProperty('--pointer-x','0px');stage.style.setProperty('--pointer-y','0px');
+    aura?.classList.remove('visible');dot?.classList.remove('visible');
+  });
+  stage.addEventListener('pointerenter',()=>{aura?.classList.add('visible');dot?.classList.add('visible');});
+  $('.hotspot').forEach(b=>{
+    b.addEventListener('pointerenter',()=>{stage.classList.add('object-hover');playRoomSound('key');});
+    b.addEventListener('pointerleave',()=>stage.classList.remove('object-hover'));
+    b.addEventListener('focus',()=>stage.classList.add('object-hover'));
+    b.addEventListener('blur',()=>stage.classList.remove('object-hover'));
+  });
+  window.addEventListener('keydown',e=>{
+    const key=e.key.length===1?e.key.toUpperCase():e.key;
+    const physical=$('#physicalKeyboard .physical-key');
+    const found=physical.find(b=>b.dataset.key===key||(key==='BACKSPACE'&&b.dataset.key==='⌫')||(key==='ENTER'&&b.dataset.key==='↵'));
+    if(found){found.classList.add('is-pressed');setTimeout(()=>found.classList.remove('is-pressed'),110);}
+  });
+})();
 
 $$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
-  if(a==='cat'){$('#catBalloon').hidden=false;say('O gatinho está ronronando.');setTimeout(()=>$('#catBalloon').hidden=true,2200);}
-  else if(a==='neon'){neonI=neonI===3?4:cycle(NEON,neonI);if(neonI===4)neonI=0;applyRoomLights();say('Iluminação neon ajustada.');}
-  else if(a==='lamp'){lampI=lampI===3?4:cycle(LAMP,lampI);if(lampI===4)lampI=0;applyRoomLights();say('Luminária do teto: '+(lampI===0?'verde neon':LAMP[lampI])+'.');}
-  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);applyRoomLights();$('#lavaFX').classList.toggle('fast');say('A luminária de lava mudou de cor.');}
-  else if(a==='mouse'){stage.classList.toggle('mouse-click');say('Clique do mouse. O estúdio está ativo.');}
-  else if(a==='monitor'){stage.classList.toggle('monitor-dim');say('Brilho do monitor ajustado.');}
+  if(a==='cat'){$('#catBalloon').hidden=false;stage.classList.add('cat-petted');playRoomSound('success');say('O mascote está feliz com a visita.');setTimeout(()=>{$('#catBalloon').hidden=true;stage.classList.remove('cat-petted');},2600);}
+  else if(a==='neon'){neonI=neonI===3?4:cycle(NEON,neonI);if(neonI===4)neonI=0;applyRoomLights();playRoomSound('switch');say('Iluminação neon ajustada.');}
+  else if(a==='lamp'){lampI=lampI===3?4:cycle(LAMP,lampI);if(lampI===4)lampI=0;applyRoomLights();stage.classList.remove('lamp-tapped');void stage.offsetWidth;stage.classList.add('lamp-tapped');playRoomSound('switch');say('Luminária do teto: '+(lampI===0?'verde neon':LAMP[lampI])+'.');}
+  else if(a==='lava'){lavaI=cycle(LAVA,lavaI);applyRoomLights();$('#lavaFX').classList.toggle('fast');playRoomSound('switch');say('A luminária de lava mudou de cor.');}
+  else if(a==='mouse'){stage.classList.toggle('mouse-click');playRoomSound('click');say('Clique do mouse. O estúdio está ativo.');}
+  else if(a==='monitor'){stage.classList.toggle('monitor-dim');playRoomSound('switch');say('Brilho do monitor ajustado.');}
   else if(a==='phone'){$('#phoneBalloon').hidden=false;say('1 mensagem no telefone.');}
   else if(a==='mug'){$('#mugNotice').hidden=false;say('Caneca da SEE7VEN.');}
   else if(a==='mural'){openDesktop();openApp('gallery');}
   else if(a==='games'){openDesktop();openApp('games');}
   else if(a==='notes'){openDesktop();openApp('notes');}
   else if(a==='music'){openDesktop();openApp('music');const play=$('#windows [data-app="music"] #musicPlay');if(play&&play.textContent.includes('Tocar'))play.click();}
-  else if(a==='plants'){say('As plantas do estúdio estão crescendo bem.');}
+  else if(a==='plants'){stage.classList.toggle('plants-sway');playRoomSound('success');say('As plantas do estúdio estão crescendo bem.');}
   else if(a==='webcam'){openDesktop();openApp('webcam');}
 }));
 $('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
@@ -72,8 +126,9 @@ $('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.clo
   rows.forEach((row,ri)=>{
     const line=document.createElement('div');line.className='key-row row-'+ri;
     row.forEach(key=>{
-      const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
+      const b=document.createElement('button');b.type='button';b.className='physical-key';b.textContent=key;b.dataset.key=key==='↵'?'ENTER':key==='⌫'?'BACKSPACE':key;b.setAttribute('aria-label',key==='⌫'?'Apagar':key==='↵'?'Enter':key);
       b.addEventListener('click',()=>{
+        playRoomSound('key');
         const target=document.activeElement;
         const input=target&&(/^(INPUT|TEXTAREA)$/.test(target.tagName))?target:($('#welcomeWin').hidden?null:$('#visitorName'));
         if(key==='↵'){
@@ -91,7 +146,7 @@ $('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.clo
     });
     root.appendChild(line);
   });
-  const space=document.createElement('button');space.type='button';space.className='physical-key space-key';space.textContent='SPACE';space.addEventListener('click',()=>{
+  const space=document.createElement('button');space.type='button';space.className='physical-key space-key';space.textContent='SPACE';space.dataset.key='SPACE';space.addEventListener('click',()=>{
     const input=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)?document.activeElement:($('#welcomeWin').hidden?null:$('#visitorName'));
     if(input){input.value+=' ';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}
   });root.appendChild(space);
@@ -101,11 +156,13 @@ $('#phoneContacts').addEventListener('click',()=>{$('#phoneBalloon').hidden=true
 
 /* ---------- power + welcome ---------- */
 $('#powerBtn').addEventListener('click',()=>{
+  playRoomSound('power');stage.classList.add('pc-powered');
   $('#powerBtn').hidden=true;$('#welcomeWin').hidden=false;$('#visitorName').focus();
   say('Computador ligado. Como você se chama?');
 });
 function enterPC(){
   visitorName=$('#visitorName').value.trim();
+  playRoomSound('success');
   runBoot();
 }
 $('#enterBtn').addEventListener('click',enterPC);
@@ -160,7 +217,7 @@ $('#desktopGreetClose').addEventListener('click',()=>{$('#desktopGreet').hidden=
 $('#backBtn').addEventListener('click',closeDesktop);
 $('#startBtn').addEventListener('click',()=>{$('#startMenu').hidden=!$('#startMenu').hidden;});
 let soundOn=true;
-$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';say(soundOn?'Sons ativados.':'Sons desativados.');});
+$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)playRoomSound('success');say(soundOn?'Sons ativados.':'Sons desativados.');});
 
 const PROJECTS=[
  {id:'sindpetshop',name:'SindPetshop-SP',cat:'Branding',img:'img/projeto-sindpetshop.webp',desc:'Ecossistema de comunicação institucional do sindicato: identidade, conteúdo para redes, vídeos e materiais de divulgação.',tags:['Branding','Comunicação','Vídeo']},
