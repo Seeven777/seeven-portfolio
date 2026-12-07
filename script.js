@@ -131,7 +131,7 @@ $('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   else if(a==='mural'){openDesktop();openApp('gallery');}
   else if(a==='games'){openDesktop();openApp('games');}
   else if(a==='notes'){openDesktop();openApp('notes');}
-  else if(a==='music'){openDesktop();openApp('music');const play=$('#windows [data-app="music"] #musicPlay');if(play&&play.textContent.includes('Tocar'))play.click();}
+  else if(a==='music'){stage.classList.add('music-active');openDesktop();openApp('music');const play=$('#windows [data-app="music"] #musicPlay');if(play&&play.textContent.includes('Tocar'))play.click();}
   else if(a==='plants'){stage.classList.toggle('plants-sway');playRoomSound('success');say('As plantas do estúdio estão crescendo bem.');}
   else if(a==='webcam'){openDesktop();openApp('webcam');}
 }));
