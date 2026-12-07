@@ -36,8 +36,8 @@ const NEON=['verde','laranja','rosa','azul'],LAMP=['branca','amarela','azul','ro
 let neonI=0,lampI=0,lavaI=0;
 function cycle(arr,i){return (i+1)%arr.length;}
 const stage=$('#stage');
-const neonHex=['#8cff00','#ff7a1a','#35e7ff','#c77dff'];
-const lampHex=['#d7ffad','#fff4cc','#9fe7ff','#d9b7ff'];
+const neonHex=['#8cff00','#ff7a1a','#35e7ff','#c77dff','#000000'];
+const lampHex=['#d7ffad','#fff4cc','#9fe7ff','#d9b7ff','#000000'];
 const lavaHex=['#8cff00','#28d8ff','#a98aff','#ff9d35'];
 function applyRoomLights(){
   stage.style.setProperty('--neon-color',neonHex[neonI]);
@@ -48,6 +48,19 @@ function applyRoomLights(){
 }
  
 /* Interações ambientais: áudio sintetizado, cursor e parallax suave. */
+
+function initRoomDust(){
+  const canvas=$('#roomDust');if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  let w=0,h=0,dpr=1,particles=[];
+  const resize=()=>{const r=stage.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.5);w=r.width;h=r.height;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.max(22,Math.round(w/34))},()=>({x:Math.random()*w,y:Math.random()*h,r:.35+Math.random()*1.15,v:.08+Math.random()*.24,a:.12+Math.random()*.24,p:Math.random()*6.28}));};
+  resize();window.addEventListener('resize',resize,{passive:true});
+  let raf=0;
+  const draw=()=>{ctx.clearRect(0,0,w,h);for(const p of particles){p.y-=p.v;p.x+=Math.sin(p.p+=.008)*.13;if(p.y<-4){p.y=h+4;p.x=Math.random()*w;}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(220,255,190,'+p.a+')';ctx.fill();}raf=requestAnimationFrame(draw);};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!raf)draw();});
+  draw();
+}
+
 let audioContext=null;
 function playRoomSound(kind='click'){
   if(!soundOn)return;
@@ -87,6 +100,7 @@ function playRoomSound(kind='click'){
     aura?.classList.remove('visible');dot?.classList.remove('visible');
   });
   stage.addEventListener('pointerenter',()=>{aura?.classList.add('visible');dot?.classList.add('visible');});
+  initRoomDust();
   $('.hotspot').forEach(b=>{
     b.addEventListener('pointerenter',()=>{stage.classList.add('object-hover');playRoomSound('key');});
     b.addEventListener('pointerleave',()=>stage.classList.remove('object-hover'));
@@ -104,10 +118,10 @@ function playRoomSound(kind='click'){
 $$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
   if(a==='cat'){$('#catBalloon').hidden=false;stage.classList.add('cat-petted');playRoomSound('success');say('O mascote está feliz com a visita.');setTimeout(()=>{$('#catBalloon').hidden=true;stage.classList.remove('cat-petted');},2600);}
-  else if(a==='neon'){neonI=neonI===3?4:cycle(NEON,neonI);if(neonI===4)neonI=0;applyRoomLights();playRoomSound('switch');say('Iluminação neon ajustada.');}
-  else if(a==='lamp'){lampI=lampI===3?4:cycle(LAMP,lampI);if(lampI===4)lampI=0;applyRoomLights();stage.classList.remove('lamp-tapped');void stage.offsetWidth;stage.classList.add('lamp-tapped');playRoomSound('switch');say('Luminária do teto: '+(lampI===0?'verde neon':LAMP[lampI])+'.');}
+  else if(a==='neon'){neonI=(neonI+1)%5;applyRoomLights();playRoomSound('switch');say(neonI===4?'Neon desligado.':'Neon: '+NEON[neonI]+'.');}
+  else if(a==='lamp'){lampI=(lampI+1)%5;applyRoomLights();stage.classList.remove('lamp-tapped');void stage.offsetWidth;stage.classList.add('lamp-tapped');playRoomSound('switch');say(lampI===4?'Luminária desligada.':'Luminária: '+LAMP[lampI]+'.');}
   else if(a==='lava'){lavaI=cycle(LAVA,lavaI);applyRoomLights();$('#lavaFX').classList.toggle('fast');playRoomSound('switch');say('A luminária de lava mudou de cor.');}
-  else if(a==='mouse'){stage.classList.toggle('mouse-click');playRoomSound('click');say('Clique do mouse. O estúdio está ativo.');}
+  else if(a==='mouse'){stage.classList.remove('mouse-ripple');void stage.offsetWidth;stage.classList.add('mouse-ripple');playRoomSound('click');say('Clique do mouse. O estúdio está ativo.');}
   else if(a==='monitor'){stage.classList.toggle('monitor-dim');playRoomSound('switch');say('Brilho do monitor ajustado.');}
   else if(a==='phone'){$('#phoneBalloon').hidden=false;say('1 mensagem no telefone.');}
   else if(a==='mug'){$('#mugNotice').hidden=false;say('Caneca da SEE7VEN.');}
