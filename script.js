@@ -101,7 +101,7 @@ function playRoomSound(kind='click'){
   });
   stage.addEventListener('pointerenter',()=>{aura?.classList.add('visible');dot?.classList.add('visible');});
   initRoomDust();
-  $('.hotspot').forEach(b=>{
+  $$('.hotspot').forEach(b=>{
     b.addEventListener('pointerenter',()=>{stage.classList.add('object-hover');playRoomSound('key');});
     b.addEventListener('pointerleave',()=>stage.classList.remove('object-hover'));
     b.addEventListener('focus',()=>stage.classList.add('object-hover'));
@@ -109,13 +109,13 @@ function playRoomSound(kind='click'){
   });
   window.addEventListener('keydown',e=>{
     const key=e.key.length===1?e.key.toUpperCase():e.key;
-    const physical=$('#physicalKeyboard .physical-key');
+    const physical=$$('#physicalKeyboard .physical-key');
     const found=physical.find(b=>b.dataset.key===key||(key==='BACKSPACE'&&b.dataset.key==='⌫')||(key==='ENTER'&&b.dataset.key==='↵'));
     if(found){found.classList.add('is-pressed');setTimeout(()=>found.classList.remove('is-pressed'),110);}
   });
 })();
 
-$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
+$$('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   const a=b.dataset.action;
   $('#roomHint')?.classList.add('hint-hidden');
   b.classList.remove('object-clicked');void b.offsetWidth;b.classList.add('object-clicked');
@@ -135,7 +135,7 @@ $('.hotspot').forEach(b=>b.addEventListener('click',()=>{
   else if(a==='plants'){stage.classList.toggle('plants-sway');playRoomSound('success');say('As plantas do estúdio estão crescendo bem.');}
   else if(a==='webcam'){openDesktop();openApp('webcam');}
 }));
-$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$('#'+b.dataset.close).hidden=true;}));
 /* Teclado físico: as teclas ficam alinhadas sobre a ilustração e digitam no campo ativo. */
 (function initPhysicalKeyboard(){
   const root=$('#physicalKeyboard');
